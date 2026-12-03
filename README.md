@@ -1,4 +1,4 @@
-# Prince Hands-on Labs: Language and Speech AI with Microsoft Foundry
+# Tabi Hands on Lab: Language and Speech AI with Microsoft Foundry
 
 Three hands-on labs on one Microsoft Foundry project: **analyze text** with Azure Language, give an **AI agent** language tools through **MCP**, and make apps **speak and listen** with speech-capable generative models. All in Python, all keyless with Microsoft Entra ID.
 
@@ -66,7 +66,7 @@ foundry-ai-language-labs/
 
 | Problem you'd hit | Fix in this repo |
 |---|---|
-| Three separate setups, three resource groups, wrong region for some models | **One project in East US 2** that supports all three labs, one resource group `rg-prince-language` |
+| Three separate setups, three resource groups, wrong region for some models | **One project in East US 2** that supports all three labs, one resource group 'rg-tangtabi7-0847' |
 | Snippets shown without their real indentation (code goes inside `try` and `for` blocks) | Every snippet states its indentation (0 / 8 / 12 spaces) and matches a tested `solution/` file |
 | Lab 1: you had to manually strip `/api/projects/...` from the endpoint | The app trims it for you |
 | Lab 1: `reviews` folder only found when run from one exact folder | Paths resolve from the script's own location |
@@ -103,4 +103,4 @@ Across the three labs you:
 
 ---
 
-*Prince Hands-on Labs. Based on Microsoft Learn's open-source exercises ([MicrosoftLearning/mslearn-ai-language](https://github.com/MicrosoftLearning/mslearn-ai-language)), MIT licence (see [LICENSE](LICENSE)), updated and fixed for classroom use. Contoso, Margie's Travel and the hotel reviews are fictional sample data.*
+*Tabi Hands on Lab. Based on Microsoft Learn's open-source exercises ([MicrosoftLearning/mslearn-ai-language](https://github.com/MicrosoftLearning/mslearn-ai-language)), MIT licence (see [LICENSE](LICENSE)), updated and fixed for classroom use. Contoso, Margie's Travel and the hotel reviews are fictional sample data.*
