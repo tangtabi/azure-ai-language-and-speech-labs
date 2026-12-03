@@ -1,61 +1,72 @@
+
 import os
 import sys
 from pathlib import Path
-from urllib.parse import urlparse
-from playsound3 import playsound
+
+import azure.cognitiveservices.speech as speechsdk
 from dotenv import load_dotenv
+from playsound3 import playsound
 
-# Import namespaces
-
-
-
-# Folder of this app (works whether you run the starter or solution/ version)
 APP_DIR = Path(__file__).resolve().parent
+
 if APP_DIR.name == "solution":
     APP_DIR = APP_DIR.parent
 
 
-def get_settings():
-    """Read .env. Keep only https://<host> from the endpoint, since a full Target URI breaks the client."""
-    load_dotenv(APP_DIR / ".env")
-    value = os.getenv("MODEL_ENDPOINT", "")
-    model = os.getenv("MODEL_NAME", "")
-    if not value or "<" in value:
-        sys.exit("MODEL_ENDPOINT is not set. Copy .env.example to .env, paste your endpoint, save and run again.")
-    parts = urlparse(value.strip())
-    return f"{parts.scheme}://{parts.netloc}/", model
-
-
-def play(path):
-    """Play audio if this machine has sound; otherwise just say where the file is."""
-    try:
-        playsound(str(path))
-    except Exception as ex:
-        print(f"\n(Could not play audio on this machine: {ex}. Open the file yourself: {path})")
-
-
 def main():
     try:
-        # Clear the console
-        os.system("cls" if os.name == "nt" else "clear")
+        load_dotenv(APP_DIR / ".env")
 
-        # Get Configuration Settings
-        endpoint, model_deployment = get_settings()
+        speech_key = os.getenv("SPEECH_KEY")
+        speech_region = os.getenv("SPEECH_REGION")
+
+        if not speech_key or not speech_region:
+            sys.exit("SPEECH_KEY or SPEECH_REGION is missing from .env")
+
         file_path = APP_DIR / "speech.wav"
 
-        # Play the speech file
-        play(file_path)
+        if not file_path.exists():
+            sys.exit(f"Audio file not found: {file_path}")
 
-        # Create the Azure OpenAI client
-        # (8 spaces: inside main's try block)
+        print("Playing the original audio...")
+        try:
+            playsound(str(file_path))
+        except Exception as ex:
+            print(f"Playback unavailable: {ex}")
 
+        speech_config = speechsdk.SpeechConfig(
+            subscription=speech_key,
+            region=speech_region
+        )
 
-        # Call model to transcribe audio file
+        audio_config = speechsdk.audio.AudioConfig(
+            filename=str(file_path)
+        )
 
+        recognizer = speechsdk.SpeechRecognizer(
+            speech_config=speech_config,
+            audio_config=audio_config
+        )
+
+        print("\nTranscribing speech with Azure AI Speech...")
+
+        result = recognizer.recognize_once_async().get()
+
+        if result.reason == speechsdk.ResultReason.RecognizedSpeech:
+            print("\nTranscription:")
+            print(result.text)
+
+        elif result.reason == speechsdk.ResultReason.NoMatch:
+            print("\nNo speech could be recognized.")
+            print(result.no_match_details)
+
+        elif result.reason == speechsdk.ResultReason.Canceled:
+            details = result.cancellation_details
+            print("\nTranscription canceled:", details.reason)
+            print("Error details:", details.error_details)
 
     except Exception as ex:
         print(f"\nError: {ex}")
-        print("See docs/troubleshooting.md")
 
 
 if __name__ == "__main__":

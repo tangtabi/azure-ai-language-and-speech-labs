@@ -5,7 +5,9 @@ import os
 import sys
 
 # Import namespaces
-
+from dotenv import load_dotenv
+from azure.identity import DefaultAzureCredential
+from azure.ai.textanalytics import TextAnalyticsClient
 
 
 # Folder of this app (works whether you run the starter or solution/ version)
@@ -33,8 +35,8 @@ def main():
         foundry_endpoint = get_endpoint()
 
         # Create client using endpoint
-        # (8 spaces: inside main's try block)
-
+        credential = DefaultAzureCredential()
+        ai_client = TextAnalyticsClient(endpoint=foundry_endpoint, credential=credential)
 
         # Analyze each text file in the reviews folder
         reviews_folder = APP_DIR / "reviews"
@@ -43,14 +45,29 @@ def main():
             print("\n-------------\n" + file_name)
             text = open(reviews_folder / file_name, encoding="utf8").read()
             print("\n" + text)
-            # Get language
-            # (12 spaces: inside the for loop)
+                         # Get language
+            detectedLanguage = ai_client.detect_language(documents=[text])[0]
+            print("\nLanguage: {}".format(detectedLanguage.primary_language.name))
 
 
-            # Get entities
+                                    # Get entities
+            entities = ai_client.recognize_entities(documents=[text])[0].entities
 
+            if len(entities) > 0:
+                print("\nEntities")
+                for entity in entities:
+                    print("\t{} ({})".format(entity.text, entity.category))
 
-            # Get PII
+                        # Get PII
+            pii_result = ai_client.recognize_pii_entities(documents=[text])[0]
+            pii_entities = pii_result.entities
+
+            if len(pii_entities) > 0:
+                print("\nPII Entities")
+                for pii_entity in pii_entities:
+                    print("\t{} ({})".format(pii_entity.text, pii_entity.category))
+
+                print("Redacted Text:\n {}".format(pii_result.redacted_text))
 
 
     except Exception as ex:
